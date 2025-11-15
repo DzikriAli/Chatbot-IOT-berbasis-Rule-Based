@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Asisten-IoT — Futuristic Chat </title>
+<style>
+  /* Reset & base */
+  :root{
+    --glass: rgba(255,255,255,0.06);
+    --accent: rgba(80,170,255,1);
+    --muted: rgba(200,210,230,0.9);
+    --card: rgba(10,14,20,0.6);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background: radial-gradient(ellipse at 10% 20%, rgba(58,123,213,0.12) 0%, transparent 20%),
+                radial-gradient(ellipse at 90% 80%, rgba(110,43,209,0.09) 0%, transparent 15%),
+                linear-gradient(135deg,#05060b 0%, #071126 45%, #08121a 100%);
+    color:#e6eef8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  /* Subtle animated particles */
+  .particle-layer{
+    pointer-events:none;
+    position:fixed;inset:0;z-index:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02) 0 2px, transparent 2px),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,0.015) 0 2px, transparent 2px);
+    background-size: 80px 80px, 120px 120px;
+    animation: moveBg 30s linear infinite;
+    mix-blend-mode: screen;
+  }
+  @keyframes moveBg { from { transform: translateY(0);} to { transform: translateY(-40px);} }
+
+  /* Chat container */
+  .wrap{
+    position:relative;
+    width:380px;
+    max-width:95vw;
+    height:80vh;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    z-index:2;
+  }
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    box-shadow: 0 10px 40px rgba(3,6,15,0.6);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    border:1px solid rgba(255,255,255,0.04);
+    backdrop-filter: blur(6px) saturate(110%);
+  }
+
+  /* header */
+  .head{
+    display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.03);
+  }
+  .logo{
+    width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7b43ff);
+    box-shadow: 0 6px 18px rgba(80,170,255,0.12), inset 0 -6px 16px rgba(0,0,0,0.2);
+    flex-shrink:0;
+  }
+  .meta h1{font-size:16px;margin:0;color:#eaf6ff} 
+  .meta p{font-size:12px;margin:2px 0 0;color:var(--muted)}
+
+  /* messages area */
+  .messages {
+    padding:14px;
+    flex:1;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .msg {
+    max-width:78%;
+    padding:10px 12px;
+    border-radius:12px;
+    line-height:1.3;
+    font-size:14px;
+    position:relative;
+    word-wrap:break-word;
+    box-shadow: 0 4px 24px rgba(2,8,20,0.35);
+  }
+  .msg.user{
+    align-self:flex-end;
+    background: linear-gradient(180deg, rgba(80,170,255,0.14), rgba(80,170,255,0.08));
+    color:#dff2ff;
+    border-bottom-right-radius:4px;
+  }
+  .msg.bot{
+    align-self:flex-start;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    color:#e6eef8;
+    border-bottom-left-radius:4px;
+  }
+  .meta-time{
+    display:block;
+    font-size:11px;color:rgba(200,210,230,0.6);margin-top:6px;text-align:right;
+  }
+
+  /* input */
+  .composer{
+    display:flex;padding:12px 14px;border-top:1px solid rgba(255,255,255,0.03);align-items:center;gap:8px;background:linear-gradient(180deg, rgba(10,14,20,0.5), rgba(6,10,16,0.35));
+  }
+  .input{
+    flex:1;display:flex;gap:8px;align-items:center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;padding:8px 10px;border:1px solid rgba(255,255,255,0.03);
+  }
+  input[type="text"]{
+    flex:1;background:transparent;border:0;color:#eaf6ff;outline:none;font-size:14px;padding:6px;
+  }
+  button.primary{
+    background:linear-gradient(180deg,var(--accent),#66b0ff);border:0;padding:9px 12px;border-radius:10px;color:#021024;font-weight:600;cursor:pointer;
+  }
+  button.ghost{
+    background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 9px;border-radius:9px;cursor:pointer;
+  }
+
+  /* controls */
+  .controls{display:flex;gap:8px;align-items:center;margin-left:6px}
+  .small{font-size:12px;color:rgba(200,210,230,0.7)}
+
+  /* typing indicator */
+  .typing{
+    width:60px;height:24px;border-radius:12px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:0.7}
+  .dot:nth-child(1){animation: blink 1.2s infinite}
+  .dot:nth-child(2){animation: blink 1.2s .15s infinite}
+  .dot:nth-child(3){animation: blink 1.2s .3s infinite}
+  @keyframes blink{50%{opacity:0.15}}
+
+  /* responsive */
+  @media (max-width:420px){ .wrap{height:92vh;width:96vw} .head .meta h1{font-size:14px} }
+
+</style>
+</head>
+<body>
+  <div class="particle-layer" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="panel" role="application" aria-label="SOBAT IoT Chatbot">
+      <div class="head">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="meta">
+          <h1>Asisten-IoT</h1>
+          <p class="small">Asisten IoT & Kelistrikan — ketik pertanyaan, simpan riwayat</p>
+        </div>
+        <div style="flex:1"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="exportBtn" class="ghost" title="Unduh riwayat">Export</button>
+          <button id="clearBtn" class="ghost" title="Hapus riwayat">Clear</button>
+        </div>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <div class="composer">
+        <div class="input" role="search">
+          <input id="inputMsg" type="text" placeholder="Tanya soal wiring, sensor, power..." autocomplete="off" aria-label="Ketik pertanyaan" />
+        </div>
+
+        <div class="controls">
+          <div id="typing" class="typing" style="display:none" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <button id="sendBtn" class="primary">Kirim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  Futuristic Chat UI with localStorage history + optional server sync.
+  Assumes backend /api/query exists (see previous server.js).
+*/
+
+const MESSAGES_KEY = 'sobat_iot_history_v1';
+const messagesEl = document.getElementById('messages');
+const input = document.getElementById('inputMsg');
+const sendBtn = document.getElementById('sendBtn');
+const typingEl = document.getElementById('typing');
+const exportBtn = document.getElementById('exportBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+// load history from localStorage
+let history = loadHistory();
+renderHistory();
+
+// initial greeting if empty
+if (history.length === 0) {
+  pushBot("Halo! Saya SOBAT-IoT. Tanyakan soal wiring, power, sensor, ESP/Arduino, atau troubleshooting.");
+  saveHistory();
+}
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); send(); }
+});
+sendBtn.addEventListener('click', send);
+exportBtn.addEventListener('click', exportHistory);
+clearBtn.addEventListener('click', clearHistoryNow);
+
+function nowISO(){ return new Date().toISOString(); }
+function timeShort(iso){
+  const d = new Date(iso);
+  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function pushUser(text){
+  const item = { id: cryptoRandomId(), role: 'user', text: text, at: nowISO() };
+  history.push(item);
+  appendMessage(item);
+  saveHistory();
+}
+function pushBot(text){
+  const item = { id: cryptoRandomId(), role: 'bot', text: text, at: nowISO() };
+  history.push(item);
+  appendMessage(item);
+  saveHistory();
+}
+function appendMessage(item){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (item.role === 'user' ? 'user' : 'bot');
+  el.innerHTML = `<div>${escapeHtml(item.text)}</div><span class="meta-time">${timeShort(item.at)}</span>`;
+  messagesEl.appendChild(el);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function renderHistory(){
+  messagesEl.innerHTML = '';
+  history.forEach(appendMessage);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function saveHistory(){
+  try {
+    localStorage.setItem(MESSAGES_KEY, JSON.stringify(history));
+  } catch(e) {
+    console.warn('Gagal menyimpan history:', e);
+  }
+}
+
+function loadHistory(){
+  try {
+    const raw = localStorage.getItem(MESSAGES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e){
+    console.warn('Gagal baca history:', e);
+    return [];
+  }
+}
+
+function send(){
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  pushUser(text);
+  showTyping(true);
+
+  // call backend
+  fetch('/api/query', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ message: text })
+  }).then(r => r.json())
+    .then(data => {
+      showTyping(false);
+      if (data && data.answer) {
+        pushBot(data.answer);
+      } else if (data && data.suggestions) {
+        pushBot("Maaf, saya belum cukup paham. Mungkin maksud Anda: " + data.suggestions.map(s=>s.question).slice(0,4).join(' | '));
+      } else {
+        pushBot("Maaf, terjadi kesalahan. Coba lagi.");
+      }
+      // optional: sync to server history endpoint (uncomment to use)
+      // syncHistoryToServer();
+    })
+    .catch(err => {
+      showTyping(false);
+      pushBot("Gagal menghubungi server. Periksa koneksi.");
+      console.error(err);
+    });
+}
+
+function showTyping(show){
+  typingEl.style.display = show ? 'flex' : 'none';
+}
+
+function exportHistory(){
+  const blob = new Blob([JSON.stringify(history, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sobat_iot_history_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// clear with confirmation
+function clearHistoryNow(){
+  if (!confirm('Hapus seluruh riwayat chat dari browser (localStorage)?')) return;
+  history = [];
+  saveHistory();
+  renderHistory();
+  pushBot('Riwayat telah kosong. Mulai percakapan baru.');
+}
+
+// OPTIONAL: sync history to server endpoint /api/history (POST)
+// server should accept JSON array of messages and save it.
+async function syncHistoryToServer(){
+  try {
+    await fetch('/api/history', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ history })
+    });
+    console.log('Synced history to server');
+  } catch(e){
+    console.warn('Sync failed', e);
+  }
+}
+
+// small util
+function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+function cryptoRandomId(){ return Math.random().toString(36).slice(2,10); }
+
+</script>
+</body>
+</html>

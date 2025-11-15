@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "project": "Assisten-IoT",
+    "version": "1.0",
+    "created_at": "2025-11-15"
+  },
+  "qa": [
+    {
+      "id": 1,
+      "question": "Bagaimana cara menghubungkan sensor DHT11 ke Arduino?",
+      "keywords": ["dht11", "sensor dht11", "hubungkan", "arduino", "pin"],
+      "answer": "Hubungkan VCC sensor DHT11 ke 5V (atau 3.3V jika modul mendukung), GND ke GND, dan data ke pin digital (mis. D2). Tambahkan resistor pull-up 4.7K-10K antara VCC dan data jika diperlukan. Gunakan library DHT untuk membaca data."
+    },
+    {
+      "id": 2,
+      "question": "Apa perbedaan antara ESP8266 dan ESP32?",
+      "keywords": ["esp8266", "esp32", "perbedaan", "wifi", "bluetooth"],
+      "answer": "ESP8266: murah, nyaman untuk Wi-Fi, single-core, sedikit GPIO dan ADC terbatas. ESP32: lebih kuat (dual-core), lebih banyak GPIO, ADC lebih baik, mendukung Wi-Fi + Bluetooth, cocok bila butuh lebih banyak fitur."
+    },
+    {
+      "id": 3,
+      "question": "Bagaimana memilih regulator untuk memberi 5V dari 12V?",
+      "keywords": ["regulator", "5v dari 12v", "step down", "buck", "linear"],
+      "answer": "Pilih switching buck converter (lebih efisien) jika arus >500mA. Jika beban kecil (<200mA) dan noise bukan masalah, linear regulator (LM7805) bisa dipakai tapi akan panas. Pastikan rating arus dan disipasi daya tercukupi."
+    },
+    {
+      "id": 4,
+      "question": "Cara mengendalikan motor DC menggunakan MOSFET?",
+      "keywords": ["motor dc", "mosfet", "mengendalikan", "driver", "flyback"],
+      "answer": "Gunakan N-channel MOSFET logic-level (mis. IRLZ44N/IRLZ34) sebagai low-side switch. Pasang diode flyback (schottky atau diode cepat) untuk proteksi. Tambahkan resistor gate (100Ω) dan resistor pull-down pada gate (100kΩ) jika perlu."
+    },
+    {
+      "id": 5,
+      "question": "Apa itu pull-up dan pull-down resistor?",
+      "keywords": ["pull-up", "pull down", "resistor", "input", "floating"],
+      "answer": "Pull-up/pull-down resistor memastikan pin input tidak 'floating' saat tidak dipakai. Pull-up menghubungkan ke VCC, pull-down ke GND. Gunakan nilai 4.7k–100k tergantung kebutuhan."
+    },
+    {
+      "id": 6,
+      "question": "Bagaimana mengurangi noise pada sensor analog?",
+      "keywords": ["noise", "sensor analog", "filter", "capacitor", "shielding"],
+      "answer": "Gunakan decoupling capacitor 0.1uF dekat pin sensor/ADC, tambahkan RC low-pass filter jika diperlukan, short ground loops, gunakan kabel terpilih, dan averaging / oversampling di software."
+    },
+    {
+      "id": 7,
+      "question": "Bagaimana cara baca data dari I2C sensor?",
+      "keywords": ["i2c", "sda", "scl", "alamat", "baca", "sensor i2c"],
+      "answer": "Sambungkan SDA ke SDA board dan SCL ke SCL board (Arduino: A4/A5 pada UNO). Pastikan ada pull-up resistor (biasanya modul sudah memiliki). Gunakan alamat I2C yang benar dan library Wire/I2C untuk membaca register."
+    },
+    {
+      "id": 8,
+      "question": "Apa keuntungan menggunakan MQTT untuk IoT?",
+      "keywords": ["mqtt", "keuntungan", "iot", "broker"],
+      "answer": "MQTT ringan (low bandwidth), support publish/subscribe, cocok untuk perangkat resource-constrained, mendukung QoS, dan mudah diintegrasikan dengan broker (Mosquitto) serta layanan cloud."
+    },
+    {
+      "id": 9,
+      "question": "Bagaimana memilih power supply untuk proyek IoT portable?",
+      "keywords": ["power supply", "portable", "battery", "lipo", "capacity"],
+      "answer": "Pilih baterai dengan kapasitas sesuai runtime (Ah) + converter efisien. Untuk mobile, LiPo/Li-ion umum; gunakan protection circuit, charger yang sesuai, dan step-up/down converter. Hitung konsumsi rata-rata perangkat sebelum menentukan kapasitas."
+    },
+    {
+      "id": 10,
+      "question": "Kenapa board saya restart ketika mengaktifkan WiFi?",
+      "keywords": ["restart", "wifi", "esp", "brownout", "power"],
+      "answer": "Kemungkinan terjadi drop tegangan (inrush current) saat modul WiFi mengirim. Solusi: gunakan supply yang lebih kuat, tambahkan kondensator elektrolitik besar (100uF+), atau gunakan regulator dengan arus puncak memadai. Aktifkan brownout enabler sesuai MCU."
+    },
+    {
+      "id": 11,
+      "question": "Apa itu debouncing tombol dan bagaimana implementasinya?",
+      "keywords": ["debounce", "tombol", "debouncing", "software", "hardware"],
+      "answer": "Debouncing mencegah pembacaan ganda karena bouncing mekanik. Software: baca tombol, tunggu delay 10–50ms, baca ulang. Hardware: RC filter + Schmitt trigger."
+    },
+    {
+      "id": 12,
+      "question": "Bagaimana merancang PCB sederhana untuk proyek IoT?",
+      "keywords": ["pcb", "desain pcb", "ground plane", "vias", "routing"],
+      "answer": "Mulai dari skematik, tetapkan ground plane besar, jaga jalur power pendek dan tebal, pisahkan sinyal analog/digital, hindari loop ground besar, gunakan decoupling dekat IC, dan tunjukkan footprint komponen dengan benar."
+    },
+    {
+      "id": 13,
+      "question": "Apa perbedaan relay dan optocoupler?",
+      "keywords": ["relay", "optocoupler", "perbedaan", "isolasi"],
+      "answer": "Relay adalah switch elektromekanis yang mengisolasi sirkuit melalui kontak; cocok untuk arus tinggi. Optocoupler mengisolasi sinyal elektro-optik (low current, cepat) untuk isolasi galvanik sinyal, bukan switching arus besar."
+    },
+    {
+      "id": 14,
+      "question": "Cara mengukur arus pada rangkaian?",
+      "keywords": ["ukur arus", "multimeter", "shunt", "ampere"],
+      "answer": "Untuk multimeter, tempatkan seri meter pada jalur (meter sebagai bagian rangkaian). Untuk pengukuran non-invasif gunakan clamp meter atau shunt resistor dengan amplifier (INA219) untuk pembacaan digital."
+    },
+    {
+      "id": 15,
+      "question": "Bagaimana mencegah ground loop?",
+      "keywords": ["ground loop", "hum", "isolation", "gnd"],
+      "answer": "Gunakan single-point grounding, isolasi sinyal (optocoupler/transformer), minimalkan loop area kabel, atau gunakan isolator digital untuk komunikasi bila diperlukan."
+    },
+    {
+      "id": 16,
+      "question": "Apa yang harus dilakukan ketika mengalami konslet?",
+      "keywords": ["konslet", "meleleh", "terbakar", "panas"],
+      "answer": "Lari."
+    }
+  ]
+}
